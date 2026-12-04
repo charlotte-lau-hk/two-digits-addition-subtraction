@@ -1,0 +1,37 @@
+# Free Supabase projects pause after about a week without use, which would
+# stop Online versus. Twice a week, make one small request so the project
+# counts as active. Only the public (publishable) key is used.
+#
+# GitHub also switches off scheduled workflows in a public repo after 60 days
+# without a commit (e.g. over the summer holiday). The last step re-enables
+# this workflow each run, which resets that 60-day clock.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 2 * * 1,4"   # Monday and Thursday, 10:17 Hong Kong time
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SB_URL: https://rzakeyierwzabebzlmxo.supabase.co
+          SB_KEY: sb_publishable_8tOeJ2lLB9UZhsesoNFAmA_nNgR-8_H
+        run: |
+          auth=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/auth/v1/health")
+          rest=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/rest/v1/rpc/keepalive")
+          echo "auth health: $auth · rest: $rest"
+          # 200 from auth and any PostgREST answer (404 = no such function) mean the project is up.
+          # 540 or a timeout means it has already been paused: restore it in the dashboard.
+          [ "$auth" = "200" ]
+
+      - name: Keep this schedule from being switched off
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-supabase-awake.yml/enable"
