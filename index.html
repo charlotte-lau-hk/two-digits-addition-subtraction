@@ -348,10 +348,64 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 .mode-btn:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
 .mode-solo{background:linear-gradient(180deg,#22c55e,#15803d)}
 .mode-vs{background:linear-gradient(180deg,#f97316,#c2410c)}
+.mode-online{background:linear-gradient(180deg,#0ea5e9,#4338ca)}
 .mode-ico{display:block;font-size:clamp(40px,11vw,64px);line-height:1.15}
-.mode-name{display:block;font-size:clamp(26px,6.5vw,36px);font-weight:900}
+.mode-name{display:block;font-size:clamp(24px,5.4vw,34px);font-weight:900}
 .mode-desc{display:block;margin-top:8px;font-size:clamp(14px,3.4vw,18px);font-weight:800;opacity:.95}
-@media (max-width:420px){.mode-grid{grid-template-columns:1fr}}
+.mode-grid{grid-template-columns:repeat(3,1fr)}
+@media (max-width:560px){
+  .mode-grid{grid-template-columns:1fr}
+  .mode-btn{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px;text-align:left;padding:14px 18px}
+  .mode-ico{grid-row:span 2;font-size:44px}
+  .mode-desc{margin-top:2px}
+}
+
+/* ---------- Online versus ---------- */
+.btn-online{background:linear-gradient(180deg,#0ea5e9,#4338ca)}
+.ol-or{
+  display:flex;align-items:center;gap:12px;margin:clamp(16px,4vw,24px) 0 12px;
+  font-weight:900;color:var(--muted);font-size:clamp(14px,3.4vw,17px);text-align:center;
+}
+.ol-or::before,.ol-or::after{content:"";flex:1;border-top:2px dashed #ddd6fe}
+.ol-code-grid{display:grid;gap:14px}
+@media (min-width:600px){.ol-code-grid{grid-template-columns:1fr 1fr}}
+.ol-box{background:#faf5ff;border:2px solid #ede9fe;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ol-box .field-label,.ol-box label.field{margin:0}
+.ol-box .seg-btn{padding:10px 6px}
+.ol-box .field-select{font-size:clamp(18px,4.6vw,22px);padding:8px 12px}
+.ol-box .btn{margin-top:auto}
+#olCodeInput{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.ol-code{
+  text-align:center;font-weight:900;font-variant-numeric:tabular-nums;color:#4c1d95;
+  font-size:clamp(56px,18vw,96px);letter-spacing:.12em;line-height:1.1;
+  background:#f5f3ff;border:3px dashed #c4b5fd;border-radius:20px;margin:6px 0 14px;
+}
+.ol-code[hidden]{display:none}
+.ol-slots{display:flex;justify-content:center;gap:clamp(14px,4vw,28px);margin:6px 0 18px}
+.ol-slot{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;color:var(--t-dark)}
+.ol-slot .dot{width:clamp(44px,12vw,60px);height:clamp(44px,12vw,60px);background:#e2e8f0;border:4px dashed #cbd5e1;transition:background .2s}
+.ol-slot.on .dot{background:var(--t);border:4px solid var(--t-dark)}
+.ol-slot-lbl{font-size:clamp(14px,3.6vw,17px);min-height:1.3em;color:var(--muted)}
+.ol-slot.on .ol-slot-lbl{color:var(--t-dark)}
+.ol-wait .logo{animation:olBob 1.4s ease-in-out infinite}
+@keyframes olBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ol-wait .btn+.btn{margin-top:12px}
+.ol-wait .hint{margin:0 0 14px}
+
+/* Online game: one panel (this device's player) plus everyone's scores. */
+.ol-board{display:none}
+#screen-vs.online .ol-board{display:flex;justify-content:center;gap:clamp(6px,1.4vmin,16px);flex-wrap:wrap}
+#screen-vs.online .vs-panels{width:100%;max-width:820px;margin:0 auto}
+.ol-chip{
+  display:flex;align-items:center;gap:.5em;padding:.25em .8em;border-radius:999px;
+  background:var(--t-pale);border:3px solid var(--t);color:var(--t-dark);
+  font-weight:900;font-size:clamp(14px,2.4vmin,26px);line-height:1.2;white-space:nowrap;
+}
+.ol-chip.me{box-shadow:0 0 0 3px #fff}
+.ol-chip.left{opacity:.5}
+.ol-chip .ol-score{font-variant-numeric:tabular-nums;font-size:1.25em}
+.r-me{display:inline-block;margin-top:4px;padding:.05em .6em;border-radius:999px;background:var(--t);color:var(--t-btn-ink);font-size:.6em}
+.r-left{font-size:.75em;opacity:.8}
 
 /* ---------- Team colours (versus) ---------- */
 .team-red   {--t:#dc2626;--t-dark:#991b1b;--t-pale:#fef2f2;--t-btn1:#f87171;--t-btn2:#dc2626;--t-btn-ink:#fff}
@@ -576,6 +630,14 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
         </span>
         <span class="mode-desc">👥 2–3 · ⏱</span>
       </button>
+      <button id="modeOnline" class="mode-btn mode-online" type="button">
+        <span class="mode-ico">🌐</span>
+        <span class="mode-name">
+          <span class="zh">線上對戰</span>
+          <span class="en">Online versus</span>
+        </span>
+        <span class="mode-desc">📱 2–3 · ⏱</span>
+      </button>
     </div>
   </div>
 </section>
@@ -793,8 +855,107 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
     </div>
     <div class="vs-clock" id="vsClock">60s</div>
   </div>
+  <div class="ol-board" id="olBoard" aria-live="polite"></div>
   <div class="vs-panels" id="vsPanels"></div>
   <div class="vs-overlay" id="vsOverlay"><div class="vs-overlay-text" id="vsOverlayText"></div></div>
+</section>
+
+<!-- ============ ONLINE VERSUS: choose how to find opponents ============ -->
+<section id="screen-ol" class="screen">
+  <div class="card">
+    <button class="card-corner left back-to-mode" type="button">← 返回 · Back</button>
+    <div class="logo">🌐</div>
+    <h1>
+      <span class="zh">線上對戰</span>
+      <span class="en">Online versus</span>
+    </h1>
+    <div class="rules" style="margin-top:14px">
+      <div class="rule">
+        <span class="ico">📱</span>
+        <span>
+          <span class="zh">每人用自己的裝置，限時內得分最高者勝出。</span>
+          <span class="en">Everyone plays on their own device. Highest score when time runs out wins.</span>
+        </span>
+      </div>
+      <div class="rule">
+        <span class="ico">🙈</span>
+        <span>
+          <span class="zh">不用輸入名字，對戰結束後不會保留任何紀錄。</span>
+          <span class="en">No names needed. Nothing is kept after the game.</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hint" id="olError" hidden style="margin:0 0 14px"></div>
+
+    <button id="olRandomBtn" class="btn btn-online" type="button">
+      <span class="zh">🎲 隨機配對（2 人 · 60 秒）</span>
+      <span class="en">Random opponent (2 players · 60s)</span>
+    </button>
+
+    <div class="ol-or">
+      <span>
+        <span class="zh">或用代碼和朋友玩</span>
+        <span class="en">or play friends with a code</span>
+      </span>
+    </div>
+
+    <div class="ol-code-grid">
+      <div class="ol-box">
+        <p class="field-label">
+          <span class="zh">建立房間</span>
+          <span class="en">Create a room</span>
+        </p>
+        <div class="seg" id="olPlayersSeg">
+          <button class="seg-btn" type="button" data-players="2" aria-pressed="true">
+            2 人 · Players
+            <span class="dots"><span class="dot team-red"></span><span class="dot team-blue"></span></span>
+          </button>
+          <button class="seg-btn" type="button" data-players="3" aria-pressed="false">
+            3 人 · Players
+            <span class="dots"><span class="dot team-red"></span><span class="dot team-blue"></span><span class="dot team-yellow"></span></span>
+          </button>
+        </div>
+        <select id="olTime" class="field-select" aria-label="時間 Time limit"></select>
+        <button id="olCreateBtn" class="btn btn-primary" type="button">
+          <span class="zh">建立</span>
+          <span class="en">Create</span>
+        </button>
+      </div>
+      <div class="ol-box">
+        <label class="field" for="olCodeInput">
+          <span class="zh">加入房間</span>
+          <span class="en">Join a room</span>
+        </label>
+        <input id="olCodeInput" type="text" inputmode="numeric" pattern="[0-9]*"
+               maxlength="4" autocomplete="off" placeholder="1234">
+        <button id="olJoinBtn" class="btn btn-again" type="button" disabled>
+          <span class="zh">加入</span>
+          <span class="en">Join</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ONLINE VERSUS: waiting for players ============ -->
+<section id="screen-ol-wait" class="screen">
+  <div class="card ol-wait">
+    <div class="logo" id="olWaitIcon">🔎</div>
+    <h1 id="olWaitTitle"></h1>
+    <p class="subtitle" id="olWaitSub"></p>
+    <div class="ol-code" id="olCodeShow" hidden></div>
+    <div class="ol-slots" id="olSlots"></div>
+    <div class="hint" id="olWaitHint" hidden></div>
+    <button id="olStartNow" class="btn btn-primary" type="button" hidden>
+      <span class="zh">現在開始</span>
+      <span class="en">Start now</span>
+    </button>
+    <button id="olCancel" class="btn btn-ghost" type="button">
+      <span class="zh">取消</span>
+      <span class="en">Cancel</span>
+    </button>
+  </div>
 </section>
 
 <!-- ============ VERSUS RESULT ============ -->
@@ -1616,6 +1777,7 @@ async function shareCertificate(){
    plays at its own pace; one shared clock ends the round.
    ========================================================= */
 const vs = {
+  online: false,   // true = one panel for this device, opponents on their own devices
   teams: 2,
   secs: VS_DEFAULT_SEC,
   players: [],
@@ -1641,7 +1803,8 @@ function vsStop(){
 function vsBuildPanels(){
   const wrap = $("vsPanels");
   wrap.innerHTML = "";
-  vs.players = VS_TEAMS.slice(0, vs.teams).map((team, t) => {
+  const teams = vs.online ? [ol.me.team] : VS_TEAMS.slice(0, vs.teams);
+  vs.players = teams.map((team, t) => {
     const el = document.createElement("div");
     el.className = "vs-panel " + team.cls;
     el.dataset.team = t;
@@ -1688,6 +1851,8 @@ function vsStart(){
   vsStop();
   vsBuildPanels();
   vsPaintClock(vs.secs * 1000);
+  $("screen-vs").classList.toggle("online", vs.online);
+  if (vs.online) olRenderBoard();
   showScreen("screen-vs");
   // 3-2-1, then GO. The overlay also blocks taps until the round starts.
   const step = n => {
@@ -1714,6 +1879,7 @@ function vsBegin(){
   };
   vs.raf = requestAnimationFrame(tick);
   vs.players.forEach(vsNext);
+  if (vs.online) olCheckAlone();  // an opponent may have left during the countdown
 }
 
 // Same idea as the solo timer: painted from JavaScript, no CSS animation.
@@ -1781,6 +1947,7 @@ function vsAnswer(p, i){
     chips.push(`<span class="vs-chip bad">✗</span>`);
     vsRenderStats(p, false);
   }
+  if (vs.online) olSendScore(p);
   p.msgEl.innerHTML = chips.join("");
   void p.msgEl.offsetWidth;  // restart the pop
   p.msgEl.classList.add("pop");
@@ -1799,7 +1966,8 @@ function vsRenderStats(p, bump){
   p.scoreEl.classList.add("bump");
 }
 
-function vsTimeUp(){
+// `message` replaces "TIME'S UP!" (online: every opponent has left).
+function vsTimeUp(message){
   if (!vs.running) return;
   vs.running = false;
   vsPaintClock(0);
@@ -1809,34 +1977,44 @@ function vsTimeUp(){
     p.locked = true;
     p.buttons.forEach(b => { b.disabled = true; });
   });
-  vsShowOverlay('<span class="zh">時間到！</span><span class="en">TIME\'S UP!</span>', true);
+  vsShowOverlay(message || '<span class="zh">時間到！</span><span class="en">TIME\'S UP!</span>', true);
+  // Online: send the final score once more, in case an earlier message was lost.
+  if (vs.online) olSendScore(vs.players[0]);
   vs.timers.push(setTimeout(vsShowResult, VS_TIMESUP_MS));
 }
 
 function vsShowResult(){
   vsStop();
-  const top = Math.max(...vs.players.map(p => p.score));
-  const winners = vs.players.filter(p => p.score === top);
+  // Online, a player who left cannot win; their last score is still shown.
+  const rows = vs.online ? ol.players : vs.players;
+  const inPlay = rows.filter(p => !p.left);
+  const top = Math.max(...inPlay.map(p => p.score));
+  const winners = inPlay.filter(p => p.score === top);
   const h = $("vsWinner");
   VS_TEAMS.forEach(t => h.classList.remove(t.cls));
   if (winners.length === 1){
-    const t = winners[0].team;
+    const w = winners[0], t = w.team;
     h.classList.add(t.cls);
-    h.innerHTML = `<span class="zh">${t.zh}勝出！</span><span class="en">${t.en} WINS!</span>`;
+    h.innerHTML = w.me
+      ? '<span class="zh">你勝出！</span><span class="en">YOU WIN!</span>'
+      : `<span class="zh">${t.zh}勝出！</span><span class="en">${t.en} WINS!</span>`;
     $("vsEndIcon").textContent = "🏆";
   } else {
     h.innerHTML = '<span class="zh">平手！</span><span class="en">IT\'S A TIE!</span>';
     $("vsEndIcon").textContent = "🤝";
   }
-  $("vsResults").innerHTML = vs.players.map(p => {
-    const win = p.score === top;
+  $("vsResults").innerHTML = rows.map(p => {
+    const win = !p.left && p.score === top;
     return `<div class="vs-result ${p.team.cls}${win ? " win" : ""}">
       <div class="r-crown">${win ? "🏆" : ""}</div>
-      <div class="r-name"><span class="zh">${p.team.zh}</span><span class="en">${p.team.en}</span></div>
+      <div class="r-name"><span class="zh">${p.team.zh}</span><span class="en">${p.team.en}</span>${
+        p.me ? '<span class="r-me">你 You</span>' : ""}</div>
       <div class="r-score">${p.score}</div>
-      <div class="r-stats">✓ ${p.correct} · 🔥 ${p.bestStreak}</div>
+      <div class="r-stats">${p.left ? '<span class="r-left">已離開 Left</span>' : `✓ ${p.correct} · 🔥 ${p.bestStreak}`}</div>
     </div>`;
   }).join("");
+  // Online: the game is over, so leave the room. Nothing about it is kept.
+  if (vs.online) olLeave();
   showScreen("screen-vs-end");
 }
 
@@ -1846,6 +2024,446 @@ function vsSetTeams(n){
     b.setAttribute("aria-pressed", String(Number(b.dataset.players) === n));
   });
 }
+
+/* =========================================================
+   Online versus — each player on their own device.
+   Supabase Realtime only passes messages between the devices:
+   "presence" (who is in a room) and score updates. Nothing is
+   written to a database, no names are asked for, and the room is
+   left — and forgotten — as soon as the game ends.
+   Solo and same-screen versus never load any of this.
+   ========================================================= */
+const SB_URL = "https://rzakeyierwzabebzlmxo.supabase.co";
+const SB_KEY = "sb_publishable_8tOeJ2lLB9UZhsesoNFAmA_nNgR-8_H";  // public by design
+const SB_SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
+const SB_SRI = "sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ";
+const OL_PREFIX       = "tdas:";  // channel names, so other games can share the project
+const OL_RANDOM_SECS  = 60;
+const OL_CONNECT_MS   = 12000;    // give up connecting after this
+const OL_PAIR_MS      = 8000;     // a matched opponent must arrive in the room within this
+const OL_FIND_MS      = 5000;     // a code whose host never appears = room not found
+const OL_LONELY_MS    = 30000;    // nobody to pair with: suggest Solo, keep waiting
+const OL_STALE = new Error("stale");
+
+const ol = {
+  sdk: null, client: null, ch: null,
+  gen: 0,          // bumped on every leave, so callbacks from an old room are ignored
+  id: "",          // this device's random id for one room; never stored
+  kind: "",        // "random" | "host" | "guest"
+  code: "", size: 2, secs: VS_DEFAULT_SEC, since: 0,
+  pairing: false, sawHost: false, started: false,
+  players: [], me: null, timers: []
+};
+
+const olNewId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const olSleep = ms => new Promise(r => setTimeout(r, ms));
+const olSecsOk = s => VS_DURATIONS.includes(s) ? s : VS_DEFAULT_SEC;
+const olBi = (zh, en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
+const OL_NO_CONNECT = ["暫時未能連線。請稍後再試，或先玩單人／同屏對戰。",
+                       "Can't connect right now. Try again later, or play Solo / Same-screen versus."];
+
+// The Supabase library is loaded only when online versus is first used.
+function olLoadSdk(){
+  if (!ol.sdk){
+    ol.sdk = new Promise((resolve, reject) => {
+      if (window.supabase) return resolve(window.supabase);
+      const s = document.createElement("script");
+      s.src = SB_SDK;
+      s.integrity = SB_SRI;
+      s.crossOrigin = "anonymous";
+      s.onload  = () => window.supabase ? resolve(window.supabase) : reject(new Error("sdk"));
+      s.onerror = () => reject(new Error("sdk"));
+      document.head.appendChild(s);
+    }).catch(e => { ol.sdk = null; throw e; });
+  }
+  return ol.sdk;
+}
+
+async function olClient(){
+  const sb = await olLoadSdk();
+  if (!ol.client){
+    // No login and nothing saved in the browser.
+    ol.client = sb.createClient(SB_URL, SB_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+  }
+  return ol.client;
+}
+
+// Join a channel with this device's id as its presence key.
+async function olJoinChannel(g, name){
+  const client = await olClient();
+  if (g !== ol.gen) throw OL_STALE;
+  const ch = client.channel(OL_PREFIX + name, {
+    config: { presence: { key: ol.id }, broadcast: { self: false } }
+  });
+  ch.on("presence", { event: "sync" }, () => { if (g === ol.gen) olOnSync(); });
+  ch.on("broadcast", { event: "start" }, m => { if (g === ol.gen) olOnStart(m.payload); });
+  ch.on("broadcast", { event: "match" }, m => { if (g === ol.gen) olOnMatch(m.payload); });
+  ch.on("broadcast", { event: "score" }, m => { if (g === ol.gen) olOnScore(m.payload); });
+  ol.ch = ch;
+  await new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("timeout")), OL_CONNECT_MS);
+    ch.subscribe(status => {
+      if (status === "SUBSCRIBED"){ clearTimeout(t); resolve(); }
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT"){ clearTimeout(t); reject(new Error(status)); }
+    });
+  });
+  if (g !== ol.gen) throw OL_STALE;
+  return ch;
+}
+
+function olDropChannel(){
+  if (ol.ch && ol.client) ol.client.removeChannel(ol.ch);
+  ol.ch = null;
+}
+
+// Everyone in the current room, earliest arrival first.
+function olPresent(){
+  if (!ol.ch) return [];
+  const st = ol.ch.presenceState();
+  return Object.keys(st)
+    .map(id => ({ ...st[id][0], id }))
+    .sort((a, b) => (a.since - b.since) || (a.id < b.id ? -1 : 1));
+}
+
+function olLeave(){
+  ol.gen++;
+  ol.timers.forEach(clearTimeout);
+  ol.timers = [];
+  olDropChannel();
+  ol.kind = ""; ol.code = "";
+  ol.pairing = ol.sawHost = ol.started = false;
+  ol.players = []; ol.me = null;
+}
+
+function olLater(ms, fn){
+  const g = ol.gen;
+  ol.timers.push(setTimeout(() => { if (g === ol.gen) fn(); }, ms));
+}
+
+/* ---------- screens ---------- */
+function olShowMenu(error){
+  const e = $("olError");
+  e.hidden = !error;
+  if (error) e.innerHTML = olBi(error[0], error[1]);
+  showScreen("screen-ol");
+}
+
+function olFail(error){
+  olLeave();
+  olShowMenu(error);
+}
+
+function olWaitScreen(icon, title, sub){
+  $("olWaitIcon").textContent = icon;
+  $("olWaitTitle").innerHTML = olBi(title[0], title[1]);
+  $("olWaitSub").innerHTML = sub ? olBi(sub[0], sub[1]) : "";
+  $("olCodeShow").hidden = true;
+  $("olWaitHint").hidden = true;
+  $("olStartNow").hidden = true;
+  $("olSlots").innerHTML = "";
+  showScreen("screen-ol-wait");
+}
+
+function olWaitHint(zh, en){
+  const h = $("olWaitHint");
+  h.innerHTML = olBi(zh, en);
+  h.hidden = false;
+}
+
+// One circle per seat, in team colours; filled once someone has taken it.
+function olRenderSlots(list, size){
+  $("olSlots").innerHTML = VS_TEAMS.slice(0, size).map((t, i) => {
+    const p = list[i];
+    const label = !p ? "…" : p.id === ol.id ? "你 You" : "✓";
+    return `<div class="ol-slot ${t.cls}${p ? " on" : ""}"><span class="dot"></span><span class="ol-slot-lbl">${label}</span></div>`;
+  }).join("");
+}
+
+function olRenderBoard(){
+  $("olBoard").innerHTML = ol.players.map(p => `
+    <div class="ol-chip ${p.team.cls}${p.me ? " me" : ""}${p.left ? " left" : ""}">
+      <span>${p.me ? "你 You" : `${p.team.zh} ${p.team.en}`}${p.left ? " · 已離開 Left" : ""}</span>
+      <span class="ol-score">${p.score}</span>
+    </div>`).join("");
+}
+
+/* ---------- random pairing ----------
+   Everyone looking for a game waits in one lobby, sorted the same way on
+   every device (earliest first) and paired 1st with 2nd, 3rd with 4th….
+   Only the earlier player of a pair acts: it invites the other with a
+   "match" message and both move to a private room named after the pair.
+   (If the newcomer moved on its own, it could leave the lobby before the
+   waiting player ever saw it arrive.) If the partner does not reach the
+   room, go back and look again. */
+async function olRandom(){
+  olLeave();
+  const g = ol.gen;
+  ol.id = olNewId();
+  ol.kind = "random";
+  ol.size = 2;
+  ol.secs = OL_RANDOM_SECS;
+  olWaitScreen("🔎", ["正在尋找對手…", "Finding an opponent…"]);
+  olRenderSlots([{ id: ol.id }], 2);
+  try {
+    await olJoinChannel(g, "lobby");
+    await ol.ch.track({ since: Date.now() });
+  } catch (e) {
+    if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
+    return;
+  }
+  olLater(OL_LONELY_MS, () => {
+    if (ol.pairing) return;
+    olWaitHint("暫時未有其他人在線。可以繼續等，或先玩單人模式。",
+               "No one else is looking for a game right now. Keep waiting, or play Solo for now.");
+  });
+}
+
+async function olEnterPair(ids){
+  const g = ol.gen;
+  ol.pairing = true;
+  olDropChannel();
+  ol.players = ids.map(id => ({ id }));
+  $("olWaitTitle").innerHTML = olBi("找到對手！", "Opponent found!");
+  $("olWaitIcon").textContent = "🤝";
+  $("olWaitHint").hidden = true;
+  olRenderSlots(ol.players, 2);
+  try {
+    await olJoinChannel(g, "pair:" + ids.join("-"));
+    await ol.ch.track({ since: Date.now() });
+  } catch (e) {
+    if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
+    return;
+  }
+  olLater(OL_PAIR_MS, () => { if (!ol.started) olRandom(); });
+}
+
+/* ---------- rooms with a code ---------- */
+async function olCreate(){
+  olLeave();
+  const g = ol.gen;
+  ol.id = olNewId();
+  ol.kind = "host";
+  ol.size = Number($("olPlayersSeg").querySelector('[aria-pressed="true"]').dataset.players) === 3 ? 3 : 2;
+  ol.secs = olSecsOk(Number($("olTime").value));
+  olWaitScreen("🔑", ["正在建立房間…", "Creating a room…"]);
+  try {
+    // A code already in use (anyone present) is skipped.
+    for (let tries = 0; tries < 5 && !ol.code; tries++){
+      const code = String(randInt(1000, 9999));
+      await olJoinChannel(g, "code:" + code);
+      await olSleep(1200);
+      if (g !== ol.gen) return;
+      if (olPresent().length === 0) ol.code = code;
+      else olDropChannel();
+    }
+    if (!ol.code) throw new Error("no free code");
+    ol.since = Date.now();
+    await olTrackHost(true);
+  } catch (e) {
+    if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
+    return;
+  }
+  $("olWaitTitle").innerHTML = olBi("房間代碼", "Room code");
+  $("olWaitSub").innerHTML = olBi("請朋友在「加入房間」輸入這個代碼", "Ask your friends to enter this code under “Join a room”");
+  $("olCodeShow").textContent = ol.code;
+  $("olCodeShow").hidden = false;
+  olOnSync();
+}
+
+function olTrackHost(open){
+  return ol.ch.track({ since: ol.since, host: true, size: ol.size, secs: ol.secs, open });
+}
+
+async function olJoinCode(code){
+  olLeave();
+  const g = ol.gen;
+  ol.id = olNewId();
+  ol.kind = "guest";
+  ol.code = code;
+  olWaitScreen("🚪", [`正在加入房間 ${code}…`, `Joining room ${code}…`]);
+  try {
+    await olJoinChannel(g, "code:" + code);
+    await ol.ch.track({ since: Date.now() });
+  } catch (e) {
+    if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
+    return;
+  }
+  olLater(OL_FIND_MS, () => {
+    if (!ol.sawHost) olFail(["找不到這個房間，請檢查代碼。", "Room not found. Please check the code."]);
+  });
+}
+
+/* ---------- messages ---------- */
+function olOnSync(){
+  if (ol.started) return olPresenceInGame();
+  const list = olPresent();
+
+  if (ol.kind === "random"){
+    if (ol.pairing) {
+      // Already matched: the earlier player starts once both are in the room.
+      const ids = ol.players.map(p => p.id);
+      if (ids[0] === ol.id && ids.every(id => list.some(p => p.id === id))) olHostStart(ids, OL_RANDOM_SECS);
+      return;
+    }
+    const i = list.findIndex(p => p.id === ol.id);
+    if (i < 0 || i % 2 === 1 || !list[i + 1]) return;   // the later player waits to be invited
+    const ids = [ol.id, list[i + 1].id];
+    ol.ch.send({ type: "broadcast", event: "match", payload: { ids } });
+    olEnterPair(ids);
+    return;
+  }
+
+  const host = list.find(p => p.host);
+  if (ol.kind === "guest"){
+    if (!host){
+      if (ol.sawHost) olFail(["房主已離開。", "The room's host has left."]);
+      return;
+    }
+    ol.sawHost = true;
+    ol.size = host.size === 3 ? 3 : 2;
+    ol.secs = olSecsOk(host.secs);
+    if (host.open === false){
+      // The start message normally arrives first; if not, this game began without us.
+      olLater(1500, () => { if (!ol.started) olFail(["這一局已經開始了。", "This game has already started."]); });
+      return;
+    }
+  }
+  if (!host) return;
+
+  const seated = [host, ...list.filter(p => !p.host)].slice(0, ol.size);
+  if (ol.kind === "guest"){
+    // The first update can arrive before our own arrival is listed; wait for it.
+    if (!list.some(p => p.id === ol.id)) return;
+    if (!seated.some(p => p.id === ol.id)) return olFail(["房間已滿。", "This room is full."]);
+    $("olWaitTitle").innerHTML = olBi(`房間 ${ol.code}`, `Room ${ol.code}`);
+    $("olWaitSub").innerHTML = olBi("等待房主開始…", "Waiting for the host to start…");
+  }
+  olRenderSlots(seated, ol.size);
+  if (ol.kind === "host"){
+    $("olStartNow").hidden = !(seated.length >= 2 && seated.length < ol.size);
+    if (seated.length >= ol.size) olCodeStart();
+  }
+}
+
+function olOnMatch(m){
+  if (ol.kind !== "random" || ol.pairing || !m || !Array.isArray(m.ids)) return;
+  const ids = m.ids;
+  if (ids.length === 2 && ids[1] === ol.id && typeof ids[0] === "string") olEnterPair(ids);
+}
+
+function olCodeStart(){
+  if (ol.started || ol.kind !== "host") return;
+  const list = olPresent();
+  const host = list.find(p => p.id === ol.id);
+  if (!host) return;
+  const seated = [host, ...list.filter(p => !p.host)].slice(0, ol.size);
+  if (seated.length < 2) return;
+  olHostStart(seated.map(p => p.id), ol.secs);
+  olTrackHost(false);  // late arrivals see that this game has begun
+}
+
+function olHostStart(ids, secs){
+  if (ol.started) return;
+  const payload = { ids, secs };
+  ol.ch.send({ type: "broadcast", event: "start", payload });
+  olOnStart(payload);
+}
+
+function olOnStart(payload){
+  if (ol.started || !payload || !Array.isArray(payload.ids)) return;
+  const ids = payload.ids.filter(id => typeof id === "string").slice(0, 3);
+  if (ids.length < 2) return;
+  if (!ids.includes(ol.id)) return olFail(["房間已滿。", "This room is full."]);
+  ol.started = true;
+  ol.timers.forEach(clearTimeout);
+  ol.timers = [];
+  ol.secs = olSecsOk(payload.secs);
+  ol.players = ids.map((id, slot) => ({
+    id, team: VS_TEAMS[slot], me: id === ol.id,
+    score: 0, correct: 0, bestStreak: 0, left: false
+  }));
+  ol.me = ol.players.find(p => p.me);
+  vs.online = true;
+  vs.secs = ol.secs;
+  vsStart();
+}
+
+function olSendScore(p){
+  if (!ol.me) return;
+  ol.me.score = p.score;
+  ol.me.correct = p.correct;
+  ol.me.bestStreak = p.bestStreak;
+  olRenderBoard();
+  if (ol.ch) ol.ch.send({
+    type: "broadcast", event: "score",
+    payload: { id: ol.id, score: p.score, correct: p.correct, best: p.bestStreak }
+  });
+}
+
+function olOnScore(m){
+  if (!m || !ol.started) return;
+  const p = ol.players.find(x => x.id === m.id && !x.me);
+  if (!p) return;
+  const n = v => Number.isInteger(v) && v >= 0 && v < 1e6 ? v : 0;
+  p.score = n(m.score);
+  p.correct = n(m.correct);
+  p.bestStreak = n(m.best);
+  olRenderBoard();
+}
+
+// During a game: notice players who have gone. When nobody else is left,
+// end the round at once rather than leave one student playing alone.
+function olPresenceInGame(){
+  if (!vs.online || !ol.started) return;
+  const here = new Set(olPresent().map(p => p.id));
+  let changed = false;
+  ol.players.forEach(p => {
+    if (!p.me && !p.left && !here.has(p.id)){ p.left = true; changed = true; }
+  });
+  if (!changed) return;
+  olRenderBoard();
+  olCheckAlone();
+}
+
+function olCheckAlone(){
+  if (vs.online && vs.running && ol.players.length && ol.players.every(p => p.me || p.left)){
+    vsTimeUp(olBi("對手已離開", "OPPONENT LEFT"));
+  }
+}
+
+/* ---------- online wiring ---------- */
+$("modeOnline").addEventListener("click", () => olShowMenu());
+$("olRandomBtn").addEventListener("click", olRandom);
+$("olCreateBtn").addEventListener("click", olCreate);
+$("olStartNow").addEventListener("click", olCodeStart);
+$("olCancel").addEventListener("click", () => { olLeave(); olShowMenu(); });
+
+$("olPlayersSeg").addEventListener("click", e => {
+  const b = e.target.closest(".seg-btn");
+  if (!b) return;
+  $("olPlayersSeg").querySelectorAll(".seg-btn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+VS_DURATIONS.forEach(sec => {
+  const o = document.createElement("option");
+  o.value = sec;
+  o.textContent = sec + "s";
+  $("olTime").appendChild(o);
+});
+$("olTime").value = VS_DEFAULT_SEC;
+
+const olCodeInput = $("olCodeInput");
+olCodeInput.addEventListener("input", () => {
+  olCodeInput.value = olCodeInput.value.replace(/\D/g, "").slice(0, 4);
+  $("olJoinBtn").disabled = olCodeInput.value.length !== 4;
+});
+olCodeInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !$("olJoinBtn").disabled) $("olJoinBtn").click();
+});
+$("olJoinBtn").addEventListener("click", () => {
+  if (/^\d{4}$/.test(olCodeInput.value)) olJoinCode(olCodeInput.value);
+});
 
 /* =========================================================
    Wiring
@@ -1902,7 +2520,7 @@ $("modeSolo").addEventListener("click", () => {
 });
 $("modeVs").addEventListener("click", () => showScreen("screen-vs-setup"));
 document.querySelectorAll(".back-to-mode").forEach(b => {
-  b.addEventListener("click", () => { vsStop(); showScreen("screen-mode"); });
+  b.addEventListener("click", () => { vsStop(); olLeave(); vs.online = false; showScreen("screen-mode"); });
 });
 
 const vsTime = $("vsTime");
@@ -1928,8 +2546,11 @@ $("vsPlayersSeg").addEventListener("click", e => {
   store("tdas.vs.teams", String(vs.teams));
 });
 
-$("vsStartBtn").addEventListener("click", vsStart);
-$("vsAgainBtn").addEventListener("click", vsStart);
+$("vsStartBtn").addEventListener("click", () => { vs.online = false; vsStart(); });
+$("vsAgainBtn").addEventListener("click", () => {
+  if (vs.online){ vs.online = false; olShowMenu(); }
+  else vsStart();
+});
 
 // Answers are taken on pointerdown, not click: each finger is its own pointer,
 // so two or three students tapping at the same moment are all counted.
@@ -1951,7 +2572,8 @@ document.addEventListener("gesturestart", e => {
 $("vsExit").addEventListener("click", () => {
   if (!confirm("結束這一局？\nEnd this round?")) return;
   vsStop();
-  showScreen("screen-vs-setup");
+  if (vs.online){ olLeave(); vs.online = false; olShowMenu(); }
+  else showScreen("screen-vs-setup");
 });
 
 // Full screen gives the columns the whole board (hidden where unsupported).

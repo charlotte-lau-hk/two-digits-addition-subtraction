@@ -1,12 +1,12 @@
 # 兩位數加減遊戲 · Two-Digit Add & Subtract
 
-一個給香港小學生的兩位數加減法練習遊戲。單一 HTML 檔案，純前端（HTML + CSS + JavaScript），無需伺服器，可直接放上 GitHub Pages。
+一個給香港小學生的兩位數加減法練習遊戲。單一 HTML 檔案，純前端（HTML + CSS + JavaScript），無需自己的伺服器，可直接放上 GitHub Pages。只有「線上對戰」會連接外部服務（Supabase Realtime）。
 
-A two-digit addition & subtraction practice game for Hong Kong primary school students. A single, client-only HTML file (HTML + CSS + JavaScript) — no server, no build step, no external libraries. Ready to host on GitHub Pages.
+A two-digit addition & subtraction practice game for Hong Kong primary school students. A single, client-only HTML file (HTML + CSS + JavaScript) — no server of its own, no build step. Ready to host on GitHub Pages. Only Online versus connects to an outside service (Supabase Realtime); Solo and Same-screen versus never load it.
 
 **遊玩網址 · Play here:** [`https://charlotte-lau-hk.github.io/two-digits-addition-subtraction/`](https://charlotte-lau-hk.github.io/two-digits-addition-subtraction/)
 
-有兩個模式：**單人**（原本的玩法，完成後有證書）及**對戰**（2–3 隊在同一部觸控大屏幕上比賽）。 · Two modes: **Solo** (the original game, with a certificate at the end) and **Versus** (2–3 teams competing side by side on one big touch screen).
+有三個模式：**單人**（原本的玩法，完成後有證書）、**同屏對戰**（2–3 隊在同一部觸控大屏幕上比賽）及**線上對戰**（2–3 人各用自己的裝置比賽）。 · Three modes: **Solo** (the original game, with a certificate at the end), **Same-screen versus** (2–3 teams side by side on one big touch screen) and **Online versus** (2–3 players, each on their own device).
 
 **第一版（只有單人模式）· Version 1 (solo only):** [v1.html](https://charlotte-lau-hk.github.io/two-digits-addition-subtraction/v1.html) — 加入對戰模式前的版本，保留作對照。 · The game as it was before Versus mode was added, kept for reference.
 
@@ -21,7 +21,7 @@ A two-digit addition & subtraction practice game for Hong Kong primary school st
 
 ## 玩法 · How to play
 
-開始畫面先選模式：**🧑 單人 Solo** 或 **⚔️ 對戰 Versus**。 · The first screen asks for a mode: **🧑 Solo** or **⚔️ Versus**.
+開始畫面先選模式：**🧑 單人 Solo**、**⚔️ 同屏對戰 Same-screen versus** 或 **🌐 線上對戰 Online versus**。 · The first screen asks for a mode: **🧑 Solo**, **⚔️ Same-screen versus** or **🌐 Online versus**.
 
 ### 單人模式 · Solo mode
 
@@ -46,6 +46,16 @@ A two-digit addition & subtraction practice game for Hong Kong primary school st
 - 沒有生命、沒有每題限時、沒有全屏彈出視窗、沒有證書。 · No lives, no per-question timer, no full-screen pop-up, no certificate.
 - **時間到**：顯示勝出隊伍（同分則為「平手」）及每隊的分數、答對題數和最長連續答對。 · **Time's up**: the winner is shown (or a tie), with each team's score, correct answers and best streak.
 - **多點觸控**：答案在手指按下的一刻即計算，每隻手指各自獨立；遊戲畫面亦關閉了縮放、捲動和長按選單，所以幾位學生同時按也不會互相抵消。需要支援多點觸控的屏幕（一般新款智能白板支援 10 點或以上）。 · **Multi-touch**: an answer counts the instant a finger touches the button, each finger on its own, and pinch-zoom, scrolling and the long-press menu are switched off on the game screen, so simultaneous taps don't cancel each other. Needs a multi-touch screen (most current interactive panels support 10+ points).
+
+### 線上對戰 · Online versus
+
+每位學生用自己的手機、平板或電腦，與其他裝置上的同學比賽。計分、升級及作答方式與同屏對戰相同；每部裝置只顯示自己的答題區，頂部則列出所有人的分數。 · Each student plays on their own phone, tablet or computer against players on other devices. Scoring, levels and answering work as in Same-screen versus; each device shows only its own answer area, with everyone's scores along the top.
+
+- **🎲 隨機配對**：2 人、60 秒。有另一位玩家同時在等，便自動配對並開始。等了 30 秒仍未有對手，會建議先玩單人模式（亦可繼續等）。 · **🎲 Random opponent**: 2 players, 60 seconds. As soon as someone else is waiting, the two are paired and the game starts. After 30 seconds with nobody else, the game suggests Solo (or keep waiting).
+- **🔑 用代碼和朋友玩**：一人按「建立房間」，選 2 或 3 人及時間，得到一個 4 位數代碼；其他人在「加入房間」輸入代碼。人齊便自動開始；3 人房間在 2 人到齊後，房主亦可按「現在開始」。 · **🔑 Play friends with a code**: one player creates a room (2 or 3 players, and a time limit) and gets a 4-digit code; the others enter it under "Join a room". The game starts when the room is full; in a 3-player room the host can also press "Start now" once 2 are in.
+- 顏色按進入次序：房主／先到者為 🔴 紅隊，其後為 🔵 藍隊、🟡 黃隊。結果頁以「你 You」標示自己。 · Colours go by arrival: the host (or whoever was waiting first) is 🔴 Red, then 🔵 Blue and 🟡 Yellow. The result screen marks your own row "你 You".
+- 有人中途離開（關閉頁面、按 ✕ 或斷線），其他人繼續；只剩自己一人時立即結束。離開者的分數仍會顯示，但不能勝出。 · If someone leaves mid-game (closes the page, presses ✕ or loses connection) the others carry on; when only one player is left the round ends at once. A player who left still shows their score but cannot win.
+- **沒有名字、沒有紀錄**：不用輸入名字；裝置之間只傳送「誰在房間」及分數，不會寫入任何資料庫，遊戲結束即離開房間。 · **No names, no records**: no name is asked for; the devices only exchange who is in the room and the scores, nothing is written to any database, and each device leaves the room when the game ends.
 
 ### 分級 · Levels
 難度會隨分數升級，共 4 級。升級時會有提示，HUD 也會顯示目前等級與距離下一級的進度條。
@@ -155,5 +165,8 @@ const VS_COUNTDOWN   = 3;     // 開始前的倒數 · countdown before the roun
 
 ## 備註 · Notes
 
-- 完全在瀏覽器內執行，沒有收集或上傳任何資料。名字只會暫存在該裝置的瀏覽器（`localStorage`），方便下次自動填入。 · Runs entirely in the browser; nothing is collected or uploaded. The name is only kept in the device's browser (`localStorage`) to pre-fill it next time.
+- 單人及同屏對戰完全在瀏覽器內執行，沒有收集或上傳任何資料。名字只會暫存在該裝置的瀏覽器（`localStorage`），方便下次自動填入。 · Solo and Same-screen versus run entirely in the browser; nothing is collected or uploaded. The name is only kept in the device's browser (`localStorage`) to pre-fill it next time.
+- **線上對戰使用 [Supabase](https://supabase.com) Realtime**（免費計劃，新加坡伺服器）。只用其 Broadcast 及 Presence 功能在裝置之間傳送訊息，不建立任何資料表。程式庫 `@supabase/supabase-js` 只在按下「線上對戰」時才從 jsDelivr 載入，並以版本號及 SRI 雜湊鎖定。設定在 `index.html` 的 `SB_URL` / `SB_KEY`；publishable key 本身是公開的。 · **Online versus uses [Supabase](https://supabase.com) Realtime** (free plan, Singapore region), only its Broadcast and Presence features — no tables are created. The `@supabase/supabase-js` library is loaded from jsDelivr only when Online versus is chosen, pinned by version and SRI hash. Settings are `SB_URL` / `SB_KEY` in `index.html`; the publishable key is public by design.
+- **Supabase 免費項目閒置約一星期會暫停**。暫停後線上對戰會顯示「暫時未能連線」，其餘兩個模式不受影響；到 Supabase 控制台按 Restore 即可恢復。 · **Free Supabase projects pause after about a week without use.** While paused, Online versus shows "Can't connect right now" and the other two modes are unaffected; press Restore in the Supabase dashboard to bring it back.
+- 學校網絡若封鎖 WebSocket（`wss://*.supabase.co`），線上對戰會無法連線；首次在學校使用前請先測試。 · A school network that blocks WebSockets to `wss://*.supabase.co` will stop Online versus from connecting; test it on the school network before first use.
 - 建議使用較新的 Chrome、Safari 或 Edge。手機分享圖片功能需要支援 Web Share 的瀏覽器。 · Best on a recent Chrome, Safari, or Edge. Sharing the image directly on mobile needs a browser that supports the Web Share API.
