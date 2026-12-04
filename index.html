@@ -406,6 +406,8 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 .ol-chip .ol-score{font-variant-numeric:tabular-nums;font-size:1.25em}
 .r-me{display:inline-block;margin-top:4px;padding:.05em .6em;border-radius:999px;background:var(--t);color:var(--t-btn-ink);font-size:.6em}
 .r-left{font-size:.75em;opacity:.8}
+.r-emoji{display:block;font-size:1.3em;line-height:1.2}
+.r-name .nw{display:inline-block;white-space:nowrap}
 
 /* ---------- Team colours (versus) ---------- */
 .team-red   {--t:#dc2626;--t-dark:#991b1b;--t-pale:#fef2f2;--t-btn1:#f87171;--t-btn2:#dc2626;--t-btn-ink:#fff}
@@ -1803,7 +1805,9 @@ function vsStop(){
 function vsBuildPanels(){
   const wrap = $("vsPanels");
   wrap.innerHTML = "";
-  const teams = vs.online ? [ol.me.team] : VS_TEAMS.slice(0, vs.teams);
+  const teams = vs.online
+    ? [{ cls: ol.me.team.cls, zh: ol.me.name.e + " " + ol.me.name.zh, en: ol.me.name.en.toUpperCase() }]
+    : VS_TEAMS.slice(0, vs.teams);
   vs.players = teams.map((team, t) => {
     const el = document.createElement("div");
     el.className = "vs-panel " + team.cls;
@@ -1998,7 +2002,9 @@ function vsShowResult(){
     h.classList.add(t.cls);
     h.innerHTML = w.me
       ? '<span class="zh">你勝出！</span><span class="en">YOU WIN!</span>'
-      : `<span class="zh">${t.zh}勝出！</span><span class="en">${t.en} WINS!</span>`;
+      : w.name
+        ? `<span class="zh">${w.name.zh}勝出！</span><span class="en">${w.name.en.toUpperCase()} WINS!</span>`
+        : `<span class="zh">${t.zh}勝出！</span><span class="en">${t.en} WINS!</span>`;
     $("vsEndIcon").textContent = "🏆";
   } else {
     h.innerHTML = '<span class="zh">平手！</span><span class="en">IT\'S A TIE!</span>';
@@ -2008,7 +2014,9 @@ function vsShowResult(){
     const win = !p.left && p.score === top;
     return `<div class="vs-result ${p.team.cls}${win ? " win" : ""}">
       <div class="r-crown">${win ? "🏆" : ""}</div>
-      <div class="r-name"><span class="zh">${p.team.zh}</span><span class="en">${p.team.en}</span>${
+      <div class="r-name">${p.name
+        ? `<span class="r-emoji">${p.name.e}</span><span class="zh">${p.name.parts.map(w => `<span class="nw">${w}</span>`).join("")}</span><span class="en">${p.name.en.toUpperCase()}</span>`
+        : `<span class="zh">${p.team.zh}</span><span class="en">${p.team.en}</span>`}${
         p.me ? '<span class="r-me">你 You</span>' : ""}</div>
       <div class="r-score">${p.score}</div>
       <div class="r-stats">${p.left ? '<span class="r-left">已離開 Left</span>' : `✓ ${p.correct} · 🔥 ${p.bestStreak}`}</div>
@@ -2045,6 +2053,34 @@ const OL_PAIR_MS      = 8000;     // a matched opponent must arrive in the room 
 const OL_FIND_MS      = 5000;     // a code whose host never appears = room not found
 const OL_LONELY_MS    = 30000;    // nobody to pair with: suggest Solo, keep waiting
 const OL_STALE = new Error("stale");
+
+// Random player names (adjective + animal) for online games, e.g. 🐼 開心熊貓.
+// Devices send only the two list positions, never text, so nothing but these
+// words can ever appear on screen. Animals used as insults in Cantonese
+// (豬、狗、雞、龜、牛…) are deliberately left out.
+const OL_ADJ = [
+  { zh: "開心", en: "Happy" },   { zh: "勇敢", en: "Brave" },   { zh: "聰明", en: "Clever" },
+  { zh: "閃亮", en: "Shiny" },   { zh: "敏捷", en: "Swift" },   { zh: "友善", en: "Friendly" },
+  { zh: "冷靜", en: "Calm" },    { zh: "好奇", en: "Curious" }, { zh: "神奇", en: "Magic" },
+  { zh: "威風", en: "Mighty" },  { zh: "細心", en: "Careful" }, { zh: "幸運", en: "Lucky" }
+];
+const OL_ANIMAL = [
+  { e: "🐼", zh: "熊貓", en: "Panda" },    { e: "🐬", zh: "海豚", en: "Dolphin" },
+  { e: "🐧", zh: "企鵝", en: "Penguin" },  { e: "🦁", zh: "獅子", en: "Lion" },
+  { e: "🐯", zh: "老虎", en: "Tiger" },    { e: "🐰", zh: "兔子", en: "Rabbit" },
+  { e: "🐨", zh: "樹熊", en: "Koala" },    { e: "🦒", zh: "長頸鹿", en: "Giraffe" },
+  { e: "🐘", zh: "大象", en: "Elephant" }, { e: "🐳", zh: "鯨魚", en: "Whale" },
+  { e: "🐿️", zh: "松鼠", en: "Squirrel" }, { e: "🐵", zh: "猴子", en: "Monkey" }
+];
+const olPickName = () => [randInt(0, OL_ADJ.length - 1), randInt(0, OL_ANIMAL.length - 1)];
+const olNameOk = v => Array.isArray(v) && v.length === 2 &&
+  Number.isInteger(v[0]) && v[0] >= 0 && v[0] < OL_ADJ.length &&
+  Number.isInteger(v[1]) && v[1] >= 0 && v[1] < OL_ANIMAL.length;
+function olName(nm){
+  const [a, b] = olNameOk(nm) ? nm : [0, 0];
+  const adj = OL_ADJ[a], an = OL_ANIMAL[b];
+  return { e: an.e, zh: adj.zh + an.zh, en: adj.en + " " + an.en, parts: [adj.zh, an.zh] };
+}
 
 const ol = {
   sdk: null, client: null, ch: null,
@@ -2177,7 +2213,9 @@ function olWaitHint(zh, en){
 function olRenderSlots(list, size){
   $("olSlots").innerHTML = VS_TEAMS.slice(0, size).map((t, i) => {
     const p = list[i];
-    const label = !p ? "…" : p.id === ol.id ? "你 You" : "✓";
+    const nm = p && (p.id === ol.id ? ol.nm : p.nm);
+    const label = !p ? "…" : !olNameOk(nm) ? "✓"
+      : `${olName(nm).e} ${olName(nm).zh}${p.id === ol.id ? "<br>你 You" : ""}`;
     return `<div class="ol-slot ${t.cls}${p ? " on" : ""}"><span class="dot"></span><span class="ol-slot-lbl">${label}</span></div>`;
   }).join("");
 }
@@ -2185,7 +2223,7 @@ function olRenderSlots(list, size){
 function olRenderBoard(){
   $("olBoard").innerHTML = ol.players.map(p => `
     <div class="ol-chip ${p.team.cls}${p.me ? " me" : ""}${p.left ? " left" : ""}">
-      <span>${p.me ? "你 You" : `${p.team.zh} ${p.team.en}`}${p.left ? " · 已離開 Left" : ""}</span>
+      <span>${p.name.e} ${p.name.zh}${p.me ? " · 你" : ""}${p.left ? " · 已離開 Left" : ""}</span>
       <span class="ol-score">${p.score}</span>
     </div>`).join("");
 }
@@ -2202,14 +2240,17 @@ async function olRandom(){
   olLeave();
   const g = ol.gen;
   ol.id = olNewId();
+  ol.nm = olPickName();
   ol.kind = "random";
   ol.size = 2;
   ol.secs = OL_RANDOM_SECS;
-  olWaitScreen("🔎", ["正在尋找對手…", "Finding an opponent…"]);
+  const me = olName(ol.nm);
+  olWaitScreen("🔎", ["正在尋找對手…", "Finding an opponent…"],
+               [`你是 ${me.e} ${me.zh}`, `You are ${me.en}`]);
   olRenderSlots([{ id: ol.id }], 2);
   try {
     await olJoinChannel(g, "lobby");
-    await ol.ch.track({ since: Date.now() });
+    await ol.ch.track({ since: Date.now(), nm: ol.nm });
   } catch (e) {
     if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
     return;
@@ -2232,7 +2273,7 @@ async function olEnterPair(ids){
   olRenderSlots(ol.players, 2);
   try {
     await olJoinChannel(g, "pair:" + ids.join("-"));
-    await ol.ch.track({ since: Date.now() });
+    await ol.ch.track({ since: Date.now(), nm: ol.nm });
   } catch (e) {
     if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
     return;
@@ -2245,6 +2286,7 @@ async function olCreate(){
   olLeave();
   const g = ol.gen;
   ol.id = olNewId();
+  ol.nm = olPickName();
   ol.kind = "host";
   ol.size = Number($("olPlayersSeg").querySelector('[aria-pressed="true"]').dataset.players) === 3 ? 3 : 2;
   ol.secs = olSecsOk(Number($("olTime").value));
@@ -2274,19 +2316,20 @@ async function olCreate(){
 }
 
 function olTrackHost(open){
-  return ol.ch.track({ since: ol.since, host: true, size: ol.size, secs: ol.secs, open });
+  return ol.ch.track({ since: ol.since, nm: ol.nm, host: true, size: ol.size, secs: ol.secs, open });
 }
 
 async function olJoinCode(code){
   olLeave();
   const g = ol.gen;
   ol.id = olNewId();
+  ol.nm = olPickName();
   ol.kind = "guest";
   ol.code = code;
   olWaitScreen("🚪", [`正在加入房間 ${code}…`, `Joining room ${code}…`]);
   try {
     await olJoinChannel(g, "code:" + code);
-    await ol.ch.track({ since: Date.now() });
+    await ol.ch.track({ since: Date.now(), nm: ol.nm });
   } catch (e) {
     if (e !== OL_STALE && g === ol.gen) olFail(OL_NO_CONNECT);
     return;
@@ -2305,6 +2348,7 @@ function olOnSync(){
     if (ol.pairing) {
       // Already matched: the earlier player starts once both are in the room.
       const ids = ol.players.map(p => p.id);
+      olRenderSlots(ids.map(id => list.find(p => p.id === id) || { id }), 2);
       if (ids[0] === ol.id && ids.every(id => list.some(p => p.id === id))) olHostStart(ids, OL_RANDOM_SECS);
       return;
     }
@@ -2371,7 +2415,17 @@ function olCodeStart(){
 function olHostStart(ids, secs){
   if (ol.started || ol.starting) return;
   ol.starting = true;
-  const payload = { ids, secs };
+  const present = olPresent();
+  const used = new Set();
+  const names = ids.map(id => {
+    const p = present.find(x => x.id === id);
+    const nm = id === ol.id ? ol.nm : p && olNameOk(p.nm) ? p.nm : olPickName();
+    let animal = nm[1];
+    while (used.has(animal)) animal = randInt(0, OL_ANIMAL.length - 1);
+    used.add(animal);
+    return [nm[0], animal];
+  });
+  const payload = { ids, secs, names };
   ol.ch.send({ type: "broadcast", event: "start", payload });
   olLater(2000, () => olOnStart(payload));   // in case the echo never arrives
 }
@@ -2385,8 +2439,10 @@ function olOnStart(payload){
   ol.timers.forEach(clearTimeout);
   ol.timers = [];
   ol.secs = olSecsOk(payload.secs);
+  const names = Array.isArray(payload.names) ? payload.names : [];
   ol.players = ids.map((id, slot) => ({
     id, team: VS_TEAMS[slot], me: id === ol.id,
+    name: olName(olNameOk(names[slot]) ? names[slot] : [slot, slot]),
     score: 0, correct: 0, bestStreak: 0, left: false, done: false
   }));
   ol.over = false;
