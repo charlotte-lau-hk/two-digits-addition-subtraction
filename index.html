@@ -2014,8 +2014,8 @@ function vsShowResult(){
       <div class="r-stats">${p.left ? '<span class="r-left">已離開 Left</span>' : `✓ ${p.correct} · 🔥 ${p.bestStreak}`}</div>
     </div>`;
   }).join("");
-  // Online: the game is over, so leave the room. Nothing about it is kept.
-  if (vs.online) olLeave();
+  // Online: stay in the room while the result is shown; the room is left
+  // only when the player presses Play again / Back or closes the page.
   showScreen("screen-vs-end");
 }
 
@@ -2096,7 +2096,7 @@ async function olJoinChannel(g, name){
   const client = await olClient();
   if (g !== ol.gen) throw OL_STALE;
   const ch = client.channel(OL_PREFIX + name, {
-    config: { presence: { key: ol.id }, broadcast: { self: false } }
+    config: { presence: { key: ol.id }, broadcast: { self: true } }
   });
   ch.on("presence", { event: "sync" }, () => { if (g === ol.gen) olOnSync(); });
   ch.on("broadcast", { event: "start" }, m => { if (g === ol.gen) olOnStart(m.payload); });
@@ -2134,7 +2134,7 @@ function olLeave(){
   ol.timers = [];
   olDropChannel();
   ol.kind = ""; ol.code = "";
-  ol.pairing = ol.sawHost = ol.started = ol.over = false;
+  ol.pairing = ol.sawHost = ol.started = ol.starting = ol.over = false;
   ol.players = []; ol.me = null;
 }
 
@@ -2355,7 +2355,7 @@ function olOnMatch(m){
 }
 
 function olCodeStart(){
-  if (ol.started || ol.kind !== "host") return;
+  if (ol.started || ol.starting || ol.kind !== "host") return;
   const list = olPresent();
   const host = list.find(p => p.id === ol.id);
   if (!host) return;
@@ -2365,11 +2365,15 @@ function olCodeStart(){
   olTrackHost(false);  // late arrivals see that this game has begun
 }
 
+// The start message comes back to this device from the server at about the
+// same moment it reaches the others, so everyone's 3-2-1 begins together.
+// Starting on the echo, not on sending, removes the starter's head start.
 function olHostStart(ids, secs){
-  if (ol.started) return;
+  if (ol.started || ol.starting) return;
+  ol.starting = true;
   const payload = { ids, secs };
   ol.ch.send({ type: "broadcast", event: "start", payload });
-  olOnStart(payload);
+  olLater(2000, () => olOnStart(payload));   // in case the echo never arrives
 }
 
 function olOnStart(payload){
@@ -2554,7 +2558,7 @@ $("vsPlayersSeg").addEventListener("click", e => {
 
 $("vsStartBtn").addEventListener("click", () => { vs.online = false; vsStart(); });
 $("vsAgainBtn").addEventListener("click", () => {
-  if (vs.online){ vs.online = false; olShowMenu(); }
+  if (vs.online){ olLeave(); vs.online = false; olShowMenu(); }
   else vsStart();
 });
 
