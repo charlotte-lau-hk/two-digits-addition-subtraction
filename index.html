@@ -1978,8 +1978,9 @@ function vsTimeUp(message){
     p.buttons.forEach(b => { b.disabled = true; });
   });
   vsShowOverlay(message || '<span class="zh">時間到！</span><span class="en">TIME\'S UP!</span>', true);
-  // Online: send the final score once more, in case an earlier message was lost.
-  if (vs.online) olSendScore(vs.players[0]);
+  // Online: send the final score once more (in case an earlier message was lost),
+  // marked "done" so the others never mistake this device leaving for a quit.
+  if (vs.online){ ol.over = true; olSendScore(vs.players[0], true); }
   vs.timers.push(setTimeout(vsShowResult, VS_TIMESUP_MS));
 }
 
@@ -2133,7 +2134,7 @@ function olLeave(){
   ol.timers = [];
   olDropChannel();
   ol.kind = ""; ol.code = "";
-  ol.pairing = ol.sawHost = ol.started = false;
+  ol.pairing = ol.sawHost = ol.started = ol.over = false;
   ol.players = []; ol.me = null;
 }
 
@@ -2382,15 +2383,16 @@ function olOnStart(payload){
   ol.secs = olSecsOk(payload.secs);
   ol.players = ids.map((id, slot) => ({
     id, team: VS_TEAMS[slot], me: id === ol.id,
-    score: 0, correct: 0, bestStreak: 0, left: false
+    score: 0, correct: 0, bestStreak: 0, left: false, done: false
   }));
+  ol.over = false;
   ol.me = ol.players.find(p => p.me);
   vs.online = true;
   vs.secs = ol.secs;
   vsStart();
 }
 
-function olSendScore(p){
+function olSendScore(p, done){
   if (!ol.me) return;
   ol.me.score = p.score;
   ol.me.correct = p.correct;
@@ -2398,7 +2400,7 @@ function olSendScore(p){
   olRenderBoard();
   if (ol.ch) ol.ch.send({
     type: "broadcast", event: "score",
-    payload: { id: ol.id, score: p.score, correct: p.correct, best: p.bestStreak }
+    payload: { id: ol.id, score: p.score, correct: p.correct, best: p.bestStreak, done: !!done }
   });
 }
 
@@ -2410,17 +2412,21 @@ function olOnScore(m){
   p.score = n(m.score);
   p.correct = n(m.correct);
   p.bestStreak = n(m.best);
+  if (m.done === true) p.done = true;
   olRenderBoard();
 }
 
 // During a game: notice players who have gone. When nobody else is left,
 // end the round at once rather than leave one student playing alone.
+// The device that started the game begins (and so finishes) a moment before
+// the others and then leaves the room. A player who has finished, or anyone
+// leaving after our own time is up, has therefore NOT quit.
 function olPresenceInGame(){
-  if (!vs.online || !ol.started) return;
+  if (!vs.online || !ol.started || ol.over) return;
   const here = new Set(olPresent().map(p => p.id));
   let changed = false;
   ol.players.forEach(p => {
-    if (!p.me && !p.left && !here.has(p.id)){ p.left = true; changed = true; }
+    if (!p.me && !p.left && !p.done && !here.has(p.id)){ p.left = true; changed = true; }
   });
   if (!changed) return;
   olRenderBoard();
