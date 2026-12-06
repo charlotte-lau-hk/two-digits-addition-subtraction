@@ -381,11 +381,11 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
   background:#f5f3ff;border:3px dashed #c4b5fd;border-radius:20px;margin:6px 0 14px;
 }
 .ol-code[hidden]{display:none}
-.ol-slots{display:flex;justify-content:center;gap:clamp(14px,4vw,28px);margin:6px 0 18px}
+.ol-slots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:fit-content;max-width:100%;margin:6px auto 18px;gap:clamp(14px,4vw,28px)}
 .ol-slot{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;color:var(--t-dark)}
 .ol-slot .dot{width:clamp(44px,12vw,60px);height:clamp(44px,12vw,60px);background:#e2e8f0;border:4px dashed #cbd5e1;transition:background .2s}
 .ol-slot.on .dot{background:var(--t);border:4px solid var(--t-dark)}
-.ol-slot-lbl{font-size:clamp(14px,3.6vw,17px);min-height:1.3em;color:var(--muted)}
+.ol-slot-lbl{font-size:clamp(14px,3.6vw,17px);min-height:1.3em;text-align:center;color:var(--muted)}
 .ol-slot.on .ol-slot-lbl{color:var(--t-dark)}
 .ol-wait .logo{animation:olBob 1.4s ease-in-out infinite}
 @keyframes olBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
