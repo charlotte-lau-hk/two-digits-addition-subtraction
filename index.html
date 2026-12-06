@@ -608,9 +608,13 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 .best-note{margin:10px 0 0;text-align:center;font-weight:800;color:var(--muted);font-size:clamp(14px,3.6vw,17px)}
 .best-note[hidden]{display:none}
 /* Top 5 on this device: one row per name (its best score). */
-.top5{margin-top:14px;background:#faf5ff;border:2px solid #ede9fe;border-radius:16px;padding:8px 12px}
+.top5{margin-top:14px;background:#fff;border-radius:var(--radius);padding:10px 14px;box-shadow:0 18px 50px rgba(15,23,42,.35)}
 .top5[hidden]{display:none}
-.cert-wrap .top5{margin:12px 0 0}
+/* Wide screens: the list sits to the right of the card instead of below it. */
+@media (min-width:1100px){
+  .screen.active.has-top5{display:grid;grid-template-columns:minmax(0,760px) 300px;gap:20px;max-width:1080px;align-items:start}
+  .screen.has-top5 .top5{margin-top:0}
+}
 .top5 h2{margin:0 0 4px;text-align:center;font-size:clamp(15px,3.9vw,18px);font-weight:900;color:#4c1d95}
 .top5 h2 .en{display:inline;font-size:.72em;font-weight:800;opacity:.8;margin-left:6px}
 .top5 ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
@@ -735,8 +739,8 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
       <span class="zh">開始遊戲</span>
       <span class="en">Start Game</span>
     </button>
-    <div class="top5" id="top5Welcome" hidden></div>
   </div>
+  <div class="top5" id="top5Welcome" hidden></div>
 </section>
 
 <!-- ============ GAME ============ -->
@@ -818,13 +822,12 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
       </div>
     </div>
 
-    <div class="top5" id="top5Cert" hidden></div>
-
     <div class="hint" id="shareHint" hidden>
       <span class="zh">證書圖片已下載。請在剛開啟的 Google Classroom 視窗中，按「新增附件 → 檔案」，選擇剛下載的圖片再提交。</span>
       <span class="en">The certificate image has been downloaded. In the Google Classroom window that just opened, choose “Add attachment → File”, pick the downloaded image, then submit.</span>
     </div>
   </div>
+  <div class="top5" id="top5Cert" hidden></div>
 </section>
 
 <!-- ============ VERSUS SETUP (teacher) ============ -->
@@ -2706,6 +2709,7 @@ function renderTop5(id, me){
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
   box.hidden = rows.length < 2;
+  box.closest(".screen").classList.toggle("has-top5", !box.hidden);
   box.innerHTML = '<h2>🏆 本機最高分<span class="en">Top 5 on this device</span></h2><ol></ol>';
   const ol = box.querySelector("ol");
   rows.forEach(([name, score], i) => {
