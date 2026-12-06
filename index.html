@@ -552,7 +552,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 .vs-overlay-text.small{font-size:clamp(48px,14vmin,180px)}
 
 /* ---------- Versus result ---------- */
-#vsWinner{color:var(--t-dark,#4c1d95)}
+#vsWinner{color:#4c1d95}
 .vs-results{
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   gap:clamp(8px,2.5vw,16px);margin:clamp(16px,4vw,26px) 0 4px;
@@ -602,6 +602,20 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 .score.record .best{color:#fde047;opacity:1}
 .best-note{margin:10px 0 0;text-align:center;font-weight:800;color:var(--muted);font-size:clamp(14px,3.6vw,17px)}
 .best-note[hidden]{display:none}
+/* Top 5 on this device: one row per name (its best score). */
+.top5{margin-top:16px;background:#faf5ff;border:2px solid #ede9fe;border-radius:18px;padding:12px 14px}
+.top5[hidden]{display:none}
+.cert-wrap .top5{margin:0 0 12px}
+.top5 h2{margin:0 0 8px;text-align:center;font-size:clamp(16px,4.2vw,20px);font-weight:900;color:#4c1d95}
+.top5 h2 .en{display:block;font-size:.68em;font-weight:800;opacity:.8}
+.top5 ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.top5 li{display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:12px;font-weight:800;font-size:clamp(15px,3.9vw,18px);color:#1e293b}
+.top5 .rk{text-align:center;font-weight:900;color:#64748b}
+.top5 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top5 .sc{font-variant-numeric:tabular-nums;font-weight:900}
+.top5 li.me{background:linear-gradient(90deg,#fde68a,#fbcfe8);color:#4c1d95}
+.top5 li.me .nm::after{content:" ← 你 You";font-size:.8em;color:#7c3aed}
 .fb-record{
   margin-top:14px;display:flex;flex-direction:column;gap:2px;
   background:linear-gradient(90deg,#ec4899,#8b5cf6);
@@ -734,6 +748,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
       <span class="zh">開始遊戲</span>
       <span class="en">Start Game</span>
     </button>
+    <div class="top5" id="top5Welcome" hidden></div>
   </div>
 </section>
 
@@ -790,6 +805,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 <section id="screen-cert" class="screen">
   <div class="cert-wrap">
     <div class="cert-record" id="certRecord" role="status" hidden></div>
+    <div class="top5" id="top5Cert" hidden></div>
     <canvas id="certCanvas" role="img"
             aria-label="學習證書 Certificate of Achievement"></canvas>
 
@@ -1501,6 +1517,7 @@ async function endGame(){
   await computeCertNo();
   drawCertificate();
   showScreen("screen-cert");
+  renderTop5("top5Cert", state.name);
   if (state.newRecord) confettiBurst();
 }
 
@@ -2691,8 +2708,35 @@ $("downloadBtn").addEventListener("click", async () => {
 // Keep the result countdown ring in sync with the feedback duration.
 $("feedback").style.setProperty("--fb-ms", FEEDBACK_MS + "ms");
 
+// Top 5 names on this device by best score. Shown only once two or more
+// names have played here: on a student's own phone it would be a list of one.
+// Names are typed by students, so they go in with textContent, never innerHTML.
+function renderTop5(id, me){
+  const box = $(id);
+  const rows = Object.entries(bestScores())
+    .filter(([, v]) => Number(v) > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  box.hidden = rows.length < 2;
+  box.innerHTML = '<h2>🏆 本機最高分<span class="en">Top 5 on this device</span></h2><ol></ol>';
+  const ol = box.querySelector("ol");
+  rows.forEach(([name, score], i) => {
+    const li = document.createElement("li");
+    if (name === me) li.className = "me";
+    const cells = [["rk", i + 1], ["nm", name], ["sc", score]];
+    cells.forEach(([c, t]) => {
+      const sp = document.createElement("span");
+      sp.className = c;
+      sp.textContent = t;
+      li.appendChild(sp);
+    });
+    ol.appendChild(li);
+  });
+}
+
 // Show the typed name's best score on this device, if it has one.
 function renderBestNote(){
+  renderTop5("top5Welcome", nameInput.value.trim().slice(0, 20));
   const b = bestFor(nameInput.value.trim().slice(0, 20));
   const el = $("bestNote");
   el.hidden = b === 0;
