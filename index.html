@@ -603,14 +603,14 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 .best-note{margin:10px 0 0;text-align:center;font-weight:800;color:var(--muted);font-size:clamp(14px,3.6vw,17px)}
 .best-note[hidden]{display:none}
 /* Top 5 on this device: one row per name (its best score). */
-.top5{margin-top:16px;background:#faf5ff;border:2px solid #ede9fe;border-radius:18px;padding:12px 14px}
+.top5{margin-top:14px;background:#faf5ff;border:2px solid #ede9fe;border-radius:16px;padding:8px 12px}
 .top5[hidden]{display:none}
-.cert-wrap .top5{margin:0 0 12px}
-.top5 h2{margin:0 0 8px;text-align:center;font-size:clamp(16px,4.2vw,20px);font-weight:900;color:#4c1d95}
-.top5 h2 .en{display:block;font-size:.68em;font-weight:800;opacity:.8}
-.top5 ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cert-wrap .top5{margin:12px 0 0}
+.top5 h2{margin:0 0 4px;text-align:center;font-size:clamp(15px,3.9vw,18px);font-weight:900;color:#4c1d95}
+.top5 h2 .en{display:inline;font-size:.72em;font-weight:800;opacity:.8;margin-left:6px}
+.top5 ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
 .top5 li{display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:8px;
-  padding:6px 10px;border-radius:12px;font-weight:800;font-size:clamp(15px,3.9vw,18px);color:#1e293b}
+  padding:2px 10px;border-radius:10px;font-weight:800;font-size:clamp(14px,3.6vw,17px);line-height:1.5;color:#1e293b}
 .top5 .rk{text-align:center;font-weight:900;color:#64748b}
 .top5 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top5 .sc{font-variant-numeric:tabular-nums;font-weight:900}
@@ -805,7 +805,6 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 <section id="screen-cert" class="screen">
   <div class="cert-wrap">
     <div class="cert-record" id="certRecord" role="status" hidden></div>
-    <div class="top5" id="top5Cert" hidden></div>
     <canvas id="certCanvas" role="img"
             aria-label="學習證書 Certificate of Achievement"></canvas>
 
@@ -831,6 +830,8 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
         </button>
       </div>
     </div>
+
+    <div class="top5" id="top5Cert" hidden></div>
 
     <div class="hint" id="shareHint" hidden>
       <span class="zh">證書圖片已下載。請在剛開啟的 Google Classroom 視窗中，按「新增附件 → 檔案」，選擇剛下載的圖片再提交。</span>
