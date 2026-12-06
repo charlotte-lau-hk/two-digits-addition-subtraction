@@ -1552,8 +1552,8 @@ function showFeedback(isRight, q, gain, timedOut, leveledUp, brokeRecord){
   const rec = $("fbRecord");
   rec.hidden = !brokeRecord;
   if (brokeRecord){
-    rec.innerHTML = `<span class="zh">🏆 打破紀錄！之前最高 ${state.prevBest} 分</span>` +
-                    `<span class="en">NEW RECORD! Previous best: ${state.prevBest}</span>`;
+    rec.innerHTML = `<span class="zh">🏆 打破紀錄！</span>` +
+                    `<span class="en">NEW RECORD!</span>`;
   }
   fb.classList.remove("right", "wrong");
   fb.classList.add(isRight ? "right" : "wrong", "show");
