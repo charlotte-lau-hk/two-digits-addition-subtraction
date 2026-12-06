@@ -82,6 +82,11 @@ h1{text-align:center;font-size:clamp(28px,7vw,44px);font-weight:900;margin:6px 0
 .rule{display:flex;gap:12px;align-items:flex-start;font-size:clamp(14px,3.4vw,18px);font-weight:700}
 .rule+.rule{margin-top:12px}
 .rule .ico{font-size:1.5em;line-height:1.1;flex:none}
+/* Solo start screen: the three rules as one compact row. */
+.rules-mini{list-style:none;margin:0 0 clamp(16px,4vw,24px);padding:10px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  background:#f5f3ff;border:2px dashed #c4b5fd;border-radius:18px;text-align:center;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+.rules-mini li{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rules-mini .ico{font-size:1.5em;line-height:1.1}
 
 label.field,.field-label{display:block;font-size:clamp(16px,4vw,22px);font-weight:800;margin-bottom:10px}
 input[type=text]{
@@ -711,29 +716,11 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
       <span class="en">Primary Maths Practice</span>
     </p>
 
-    <div class="rules">
-      <div class="rule">
-        <span class="ico">❤️</span>
-        <span>
-          <span class="zh">你有 3 條命，答錯 3 次遊戲便結束。</span>
-          <span class="en">You have 3 lives. The game ends after 3 wrong answers.</span>
-        </span>
-      </div>
-      <div class="rule">
-        <span class="ico">⭐</span>
-        <span>
-          <span class="zh">每答對一題得 10 分，連續答對有額外獎分！</span>
-          <span class="en">10 points per correct answer, plus a bonus for streaks!</span>
-        </span>
-      </div>
-      <div class="rule">
-        <span class="ico">🏆</span>
-        <span>
-          <span class="zh">完成後可獲得證書，並交給老師。</span>
-          <span class="en">Earn a certificate at the end to hand in to your teacher.</span>
-        </span>
-      </div>
-    </div>
+    <ul class="rules-mini">
+      <li><span class="ico">❤️</span><span class="zh">3 條命</span><span class="en">3 lives</span></li>
+      <li><span class="ico">⭐</span><span class="zh">答對 +10 分</span><span class="en">+10 per answer</span></li>
+      <li><span class="ico">🏆</span><span class="zh">完成有證書</span><span class="en">Certificate</span></li>
+    </ul>
 
     <label class="field" for="nameInput">
       <span class="zh">請輸入你的名字</span>
