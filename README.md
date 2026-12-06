@@ -83,6 +83,11 @@ Difficulty levels up with your score — 4 levels in all. A banner celebrates ea
 - **下載證書圖片**（檔名與證書上的編號一致）· **Download Certificate Image** (the filename matches the certificate number printed on it)
 - **我想再玩一次**（不需重新輸入名字）· **I want to try again** (no need to re-enter the name)
 
+### 最高分 · Personal best
+- 每個名字的最高分記在**該裝置的瀏覽器**（localStorage），不會傳送到任何地方。輸入名字後會顯示「你的最高分」，遊戲時分數下方顯示「最高 BEST」。 · Each name's best score is kept **in that device's browser** (localStorage) and is never sent anywhere. The welcome screen shows "Your best" for the typed name, and the HUD shows "BEST" under the score.
+- 分數一超越之前的最高分，便會有彩紙效果及「🏆 打破紀錄！」提示；證書頁頂亦會顯示新紀錄（證書圖片本身不變）。同一名字第一次玩不算打破紀錄。 · The moment the score passes the earlier best, confetti and a "🏆 NEW RECORD!" banner appear; the certificate screen also shows the new record above the certificate (the certificate image itself is unchanged). A name's first game does not count as a record.
+- 只限單人模式；同屏及線上對戰不記錄分數。名字不同（例如換了寫法）會當作另一個人；清除瀏覽器資料便會清除紀錄。設定了「減少動態效果」的裝置不會顯示彩紙。 · Solo mode only — versus modes keep no scores. A differently-spelt name counts as another player, and clearing browser data clears the records. Devices set to reduce motion show the banner without confetti.
+
 ---
 
 ## 證書編號 · Certificate number

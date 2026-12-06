@@ -596,8 +596,47 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
   .screen:not(#screen-vs){zoom:1.8}
 }
 
+/* Personal best (Solo): kept per name on this device only. */
+.score .best{display:block;font-size:clamp(10px,2.6vw,13px);opacity:.9;font-variant-numeric:tabular-nums}
+.score .best[hidden]{display:none}
+.score.record .best{color:#fde047;opacity:1}
+.best-note{margin:10px 0 0;text-align:center;font-weight:800;color:var(--muted);font-size:clamp(14px,3.6vw,17px)}
+.best-note[hidden]{display:none}
+.fb-record{
+  margin-top:14px;display:flex;flex-direction:column;gap:2px;
+  background:linear-gradient(90deg,#ec4899,#8b5cf6);
+  color:#fff;border-radius:14px;padding:10px 16px;
+  box-shadow:0 6px 18px rgba(139,92,246,.45);
+  animation:levelPop .4s cubic-bezier(.22,1,.36,1);
+}
+.fb-record .zh{font-size:clamp(18px,4.8vw,24px);font-weight:900}
+.fb-record .en{font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.92;letter-spacing:.5px}
+.fb-record[hidden]{display:none}
+.cert-record{
+  display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;
+  margin-bottom:12px;padding:12px 16px;border-radius:16px;color:#fff;
+  background:linear-gradient(90deg,#ec4899,#8b5cf6);
+  box-shadow:0 6px 18px rgba(139,92,246,.4);
+  animation:levelPop .5s cubic-bezier(.22,1,.36,1);
+}
+.cert-record .zh{font-size:clamp(20px,5.2vw,28px);font-weight:900}
+.cert-record .en{font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.92}
+.cert-record[hidden]{display:none}
+/* Confetti burst: decoration only, so it is simply not shown for
+   prefers-reduced-motion (the banners carry the message on their own). */
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.confetti i{
+  position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;
+  animation:confettiFall var(--d,1.8s) cubic-bezier(.25,.6,.4,1) var(--delay,0s) forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translate(0,0) rotate(0)}
+  100%{transform:translate(var(--dx,0),110vh) rotate(var(--r,540deg))}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
+  .confetti{display:none}
 }
 </style>
 </head>
@@ -688,6 +727,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
     </label>
     <input id="nameInput" type="text" maxlength="20" autocomplete="name"
            inputmode="text" placeholder="陳大文 / Tai Man">
+    <p class="best-note" id="bestNote" hidden></p>
 
     <div style="height:18px"></div>
     <button id="startBtn" class="btn btn-primary" disabled>
@@ -708,6 +748,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
     <div class="score" id="scoreBox">
       <span class="label">分數 SCORE</span>
       <span class="value" id="scoreValue">0</span>
+      <span class="best" id="bestValue" hidden></span>
     </div>
   </div>
 
@@ -748,6 +789,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
 <!-- ============ CERTIFICATE ============ -->
 <section id="screen-cert" class="screen">
   <div class="cert-wrap">
+    <div class="cert-record" id="certRecord" role="status" hidden></div>
     <canvas id="certCanvas" role="img"
             aria-label="學習證書 Certificate of Achievement"></canvas>
 
@@ -989,6 +1031,7 @@ input[type=text]:focus{outline:none;border-color:var(--c4);background:#fff}
     <div class="fb-detail" id="fbDetail" hidden></div>
     <div class="fb-plus" id="fbPlus" hidden></div>
     <div class="fb-level" id="fbLevel" hidden></div>
+    <div class="fb-record" id="fbRecord" hidden></div>
     <div class="fb-countdown" aria-hidden="true">
       <svg class="fb-ring" viewBox="0 0 56 56">
         <circle class="track" cx="28" cy="28" r="21"></circle>
@@ -1226,6 +1269,8 @@ const state = {
   elapsedMs: 0,
   current: null,
   certNo: "",
+  prevBest: 0,     // this name's best on this device before the game
+  newRecord: false,
   locked: false,
   qTimer: null,
   fbTimer: null,
@@ -1247,8 +1292,55 @@ function showScreen(id){
   window.scrollTo(0, 0);
 }
 
+/* ---------- Personal best (Solo only) ----------
+   One number per name, in this device's localStorage ("tdas.best").
+   Nothing leaves the device; Same-screen and Online versus keep no scores. */
+function bestScores(){
+  try { return JSON.parse(store("tdas.best") || "{}") || {}; }
+  catch (e) { return {}; }
+}
+function bestFor(name){
+  const v = Number(bestScores()[name]);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+function saveBest(name, score){
+  const all = bestScores();
+  all[name] = score;
+  store("tdas.best", JSON.stringify(all));
+}
+
+function renderBest(){
+  const el = $("bestValue");
+  const shown = Math.max(state.prevBest, state.score);
+  el.hidden = state.prevBest === 0;
+  el.textContent = "最高 BEST " + shown;
+  $("scoreBox").classList.toggle("record", state.newRecord);
+}
+
+function confettiBurst(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colours = ["#ec4899", "#8b5cf6", "#fbbf24", "#22c55e", "#3b82f6", "#f97316"];
+  const layer = document.createElement("div");
+  layer.className = "confetti";
+  layer.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 70; i++){
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colours[i % colours.length];
+    p.style.setProperty("--dx", randInt(-120, 120) + "px");
+    p.style.setProperty("--r", randInt(360, 900) + "deg");
+    p.style.setProperty("--d", (1.4 + Math.random() * 1.2).toFixed(2) + "s");
+    p.style.setProperty("--delay", (Math.random() * 0.4).toFixed(2) + "s");
+    layer.appendChild(p);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 3200);
+}
+
 function startGame(){
   clearTimers();
+  state.prevBest = bestFor(state.name);
+  state.newRecord = false;
   state.hearts = 3;
   state.score = 0;
   state.level = 1;
@@ -1262,6 +1354,7 @@ function startGame(){
   $("hudName").textContent = state.name;
   renderHearts();
   renderScore(false);
+  renderBest();
   renderLevel();
   renderStreak();
   showScreen("screen-game");
@@ -1347,6 +1440,7 @@ function answer(i){
   let gained = 0;
   let streakB = 0, fastB = 0;
   let leveledUp = false;
+  let brokeRecord = false;
   if (isRight){
     state.correct++;
     state.streak++;
@@ -1356,6 +1450,13 @@ function answer(i){
     gained = POINTS + streakB + fastB;
     state.score += gained;
     renderScore(true);
+    // First time this game passes the earlier best (not on a first-ever game).
+    if (state.prevBest > 0 && !state.newRecord && state.score > state.prevBest){
+      state.newRecord = true;
+      brokeRecord = true;
+      confettiBurst();
+    }
+    renderBest();
     const newLevel = levelForScore(state.score);
     leveledUp = newLevel > state.level;
     state.level = newLevel;
@@ -1367,7 +1468,7 @@ function answer(i){
   }
   renderStreak();
 
-  showFeedback(isRight, q, { gained, streakB, fastB }, timedOut, leveledUp);
+  showFeedback(isRight, q, { gained, streakB, fastB }, timedOut, leveledUp, brokeRecord);
 
   state.fbTimer = setTimeout(() => {
     hideFeedback();
@@ -1388,9 +1489,19 @@ function streakBonus(streak){
 async function endGame(){
   state.elapsedMs = Date.now() - state.startTime;
   $("shareHint").hidden = true;
+  const rec = $("certRecord");
+  if (state.score > state.prevBest) saveBest(state.name, state.score);
+  if (state.newRecord){
+    rec.innerHTML = `<span class="zh">🏆 新紀錄：${state.score} 分！</span>` +
+                    `<span class="en">New personal best! 之前 Previous: ${state.prevBest}</span>`;
+    rec.hidden = false;
+  } else {
+    rec.hidden = true;
+  }
   await computeCertNo();
   drawCertificate();
   showScreen("screen-cert");
+  if (state.newRecord) confettiBurst();
 }
 
 /* ---------- HUD rendering ---------- */
@@ -1436,8 +1547,14 @@ function renderStreak(){
 }
 
 /* ---------- Feedback overlay ---------- */
-function showFeedback(isRight, q, gain, timedOut, leveledUp){
+function showFeedback(isRight, q, gain, timedOut, leveledUp, brokeRecord){
   const fb = $("feedback");
+  const rec = $("fbRecord");
+  rec.hidden = !brokeRecord;
+  if (brokeRecord){
+    rec.innerHTML = `<span class="zh">🏆 打破紀錄！之前最高 ${state.prevBest} 分</span>` +
+                    `<span class="en">NEW RECORD! Previous best: ${state.prevBest}</span>`;
+  }
   fb.classList.remove("right", "wrong");
   fb.classList.add(isRight ? "right" : "wrong", "show");
   $("fbIcon").textContent = isRight ? "✓" : "✗";
@@ -2539,6 +2656,7 @@ const startBtn  = $("startBtn");
 
 nameInput.addEventListener("input", () => {
   startBtn.disabled = nameInput.value.trim().length === 0;
+  renderBestNote();
 });
 nameInput.addEventListener("keydown", e => {
   if (e.key === "Enter" && !startBtn.disabled) startBtn.click();
@@ -2573,6 +2691,14 @@ $("downloadBtn").addEventListener("click", async () => {
 // Keep the result countdown ring in sync with the feedback duration.
 $("feedback").style.setProperty("--fb-ms", FEEDBACK_MS + "ms");
 
+// Show the typed name's best score on this device, if it has one.
+function renderBestNote(){
+  const b = bestFor(nameInput.value.trim().slice(0, 20));
+  const el = $("bestNote");
+  el.hidden = b === 0;
+  el.textContent = `🏆 你的最高分 Your best: ${b}`;
+}
+
 // Pre-fill the name for a student who has played on this device before.
 const saved = store("tdas.name");
 if (saved){
@@ -2582,6 +2708,7 @@ if (saved){
 
 /* ---------- Mode selection + versus wiring ---------- */
 $("modeSolo").addEventListener("click", () => {
+  renderBestNote();
   showScreen("screen-welcome");
 });
 $("modeVs").addEventListener("click", () => showScreen("screen-vs-setup"));
