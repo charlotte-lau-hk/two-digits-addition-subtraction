@@ -1493,7 +1493,7 @@ async function endGame(){
   if (state.score > state.prevBest) saveBest(state.name, state.score);
   if (state.newRecord){
     rec.innerHTML = `<span class="zh">🏆 新紀錄：${state.score} 分！</span>` +
-                    `<span class="en">New personal best! 之前 Previous: ${state.prevBest}</span>`;
+                    `<span class="en">New personal best!</span>`;
     rec.hidden = false;
   } else {
     rec.hidden = true;
