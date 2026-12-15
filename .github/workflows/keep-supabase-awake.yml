@@ -24,12 +24,18 @@ jobs:
           SB_URL: https://rzakeyierwzabebzlmxo.supabase.co
           SB_KEY: sb_publishable_8tOeJ2lLB9UZhsesoNFAmA_nNgR-8_H
         run: |
-          auth=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/auth/v1/health")
-          rest=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/rest/v1/rpc/keepalive")
-          echo "auth health: $auth · rest: $rest"
-          # 200 from auth and any PostgREST answer (404 = no such function) mean the project is up.
-          # 540 or a timeout means it has already been paused: restore it in the dashboard.
-          [ "$auth" = "200" ]
+          # Up to 3 tries, a minute apart: one slow answer is not an outage,
+          # and a failed run emails the owner (false alarm on 2026-12-14).
+          for try in 1 2 3; do
+            auth=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/auth/v1/health" || true)
+            rest=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/rest/v1/rpc/keepalive" || true)
+            echo "try $try — auth health: $auth · rest: $rest"
+            # 200 from auth and any PostgREST answer (404 = no such function) mean the project is up.
+            [ "$auth" = "200" ] && exit 0
+            [ "$try" -lt 3 ] && sleep 60
+          done
+          # Still failing after 3 tries: 540 means it has been paused, restore it in the dashboard.
+          exit 1
 
       - name: Keep this schedule from being switched off
         env:
