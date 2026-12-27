@@ -1,6 +1,7 @@
-# Free Supabase projects pause after about a week without use, which would
-# stop Online versus. Twice a week, make one small request so the project
-# counts as active. Only the public (publishable) key is used.
+# Free Supabase projects pause after about a week without database use,
+# which would stop Online versus. Twice a week, run one tiny database query
+# (public.keepalive(), returns 1, stores nothing) so the project counts as
+# active. Only the public (publishable) key is used.
 #
 # GitHub also switches off scheduled workflows in a public repo after 60 days
 # without a commit (e.g. over the summer holiday). The last step re-enables
@@ -26,15 +27,22 @@ jobs:
         run: |
           # Up to 3 tries, a minute apart: one slow answer is not an outage,
           # and a failed run emails the owner (false alarm on 2026-12-14).
+          # Supabase counts DATABASE activity, not API requests: until
+          # 2026-12-27 this only checked auth health, every run passed, and
+          # the project was still flagged for pausing. public.keepalive()
+          # (created in the SQL editor 2026-12-27) runs `select 1` in
+          # Postgres and stores nothing. Success = it answers 1.
           for try in 1 2 3; do
-            auth=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/auth/v1/health" || true)
-            rest=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -H "apikey: $SB_KEY" "$SB_URL/rest/v1/rpc/keepalive" || true)
-            echo "try $try — auth health: $auth · rest: $rest"
-            # 200 from auth and any PostgREST answer (404 = no such function) mean the project is up.
-            [ "$auth" = "200" ] && exit 0
+            out=$(curl -s -m 30 -w ' %{http_code}' -X POST \
+              -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
+              "$SB_URL/rest/v1/rpc/keepalive" || true)
+            echo "try $try — keepalive: $out"
+            [ "$out" = "1 200" ] && exit 0
             [ "$try" -lt 3 ] && sleep 60
           done
-          # Still failing after 3 tries: 540 means it has been paused, restore it in the dashboard.
+          # 540 = paused: restore it in the dashboard.
+          # 404 PGRST202 = the keepalive function is missing: re-create it
+          # (SQL in README, 「線上對戰的設計要點」).
           exit 1
 
       - name: Keep this schedule from being switched off
